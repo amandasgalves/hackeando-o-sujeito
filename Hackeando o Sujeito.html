@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hackeando o Sujeito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+/* VOICE: um jogo de turma, direto e respeitoso; frases curtas, sempre com a página do texto.
+   IDEA: um caderno quadriculado de exercício onde se "quebra um código" (p. 207).
+   PICTURE: o \X grande e as equações escritas a mão no quadriculado; a cifra 0 em quatro arcos.
+   COLOUR and TYPE: papel branco, tinta preta, vermelho-carmim para o hack, azul para o que o texto diz; Archivo Black + Archivo.
+   LAYOUT: cabeçalho com placar, trilha de fases, um painel de fase por vez, mural de perguntas embaixo. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#14151a);--ink:light-dark(#17171c,#ecebe6);--mute:light-dark(#5a5a64,#a5a5ae);--line:light-dark(#dedcd3,#2d2e36);--grid:light-dark(#eeede6,#1b1c22);--card:light-dark(#ffffff,#1c1d24);--red:light-dark(#c8202f,#ff6b74);--blue:light-dark(#1f47c9,#8ea6ff);--ok:light-dark(#17803f,#55d38f);--soft:light-dark(#fff3f3,#2a1a1d);--bsoft:light-dark(#eef2ff,#1b2033)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:16.5px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(28px,4vw,42px)}h3{font-size:20px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+button,select,textarea,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:2px solid var(--ink);background:var(--card);padding:8px 14px;cursor:pointer;font-weight:600}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.src{color:var(--blue);font-weight:600;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.site{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+.site .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding-block:10px}
+.site a.logo{font-family:"Archivo Black";font-size:18px;color:var(--bg);text-decoration:none}.site a.logo span{color:var(--red)}
+.site nav{display:flex;gap:4px;overflow-x:auto}
+.site nav a{flex:none;color:var(--bg);text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+.site nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+html{scroll-padding-top:64px}.view{display:none}.view.on{display:block}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--ink);font-weight:800;text-decoration:none;color:var(--ink);background:var(--card)}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(28px,5vw,72px)}
+.home h1{font-size:clamp(40px,7vw,76px)}.home h1 span{color:var(--red)}
+.home svg{width:100%;height:auto}
+@media(max-width:760px){.home{grid-template-columns:1fr}.home svg{max-width:360px;margin:auto;display:block}}
+.strip{background:var(--card);border-block:2px solid var(--ink)}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.steps li{border:1.5px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.steps b{font-family:"Archivo Black";font-size:19px;display:block;margin-bottom:4px}
+.steps small{color:var(--mute)}
+.pg{padding-block:clamp(28px,4.5vw,64px)}
+.pg h1{font-size:clamp(34px,5vw,52px)}
+.pg section{max-width:74ch;margin-bottom:30px}
+.guide li{margin-bottom:10px}
+footer.site-f{border-top:2px solid var(--ink);padding-block:22px;color:var(--mute);font-size:14px}
+</style>
+<div class="site"><div class="wrap">
+  <a class="logo" href="#inicio">Hackeando o <span>\</span>Sujeito</a>
+  <nav id="siteNav" aria-label="Seções do site">
+    <a href="#inicio">Início</a><a href="#jogar">Jogar</a><a href="#como-jogar">Como jogar</a><a href="#mediacao">Mediação</a><a href="#o-texto">O texto</a><a href="#glossario">Glossário</a><a href="#fontes">Fontes</a>
+  </nav>
+</div></div>
+
+<div class="view" id="v-inicio">
+  <div class="wrap home">
+    <div>
+      <h1>Hackeando o <span>\</span>Sujeito</h1>
+      <p class="lead">Um jogo em equipes para adolescentes sobre o texto de <b>Denise Ferreira da Silva</b>, publicado no livro <i>Pensamento Negro Radical</i> (2021). A partida tem mediação de graduandas e graduandos de Direito.</p>
+      <p style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn main" href="#jogar">Começar a partida</a><a class="btn" href="#mediacao">Guia de mediação</a><button class="btn" data-howto>🔊 Ouvir como jogar</button></p>
+    </div>
+    <svg viewBox="0 0 420 320" role="img" aria-label="A conta do texto escrita no quadriculado, com o X cortado pela barra">
+      <g font-family="Archivo Black" fill="currentColor">
+        <text x="210" y="200" font-size="200" text-anchor="middle">X</text>
+        <line x1="100" y1="40" x2="178" y2="262" stroke="var(--red)" stroke-width="18" stroke-linecap="round"/>
+        <g font-size="22" fill="var(--mute)"><text x="12" y="34">0 × (−1) = 0 × (+1)</text><text x="408" y="300" text-anchor="end">(−1) = ∞ − ∞</text></g>
+        <g font-size="26" fill="var(--blue)"><text x="18" y="150">XX</text><text x="360" y="130">XY</text><text x="30" y="300">ψ</text></g>
+      </g>
+    </svg>
+  </div>
+  <div class="strip"><div class="wrap band">
+    <h2>Nove fases para desmontar um molde</h2>
+    <ol class="steps">
+      <li><b>1 · O molde</b>Quem decide e quem fica sob a decisão? <small>(p. 202-207)</small></li>
+      <li><b>2 · Os poderes</b>As quatro dimensões do sujeito e as três camadas. <small>(p. 202-207)</small></li>
+      <li><b>3 · O código</b>Cartas com os símbolos que a autora usa. <small>(p. 204-217)</small></li>
+      <li><b>4 · As figuras</b>Calcular as figuras e descobrir de onde vem o X. <small>(p. 197-211)</small></li>
+      <li><b>5 · O hack</b>A conta proibida, passo a passo. <small>(p. 216-221)</small></li>
+      <li><b>6 · A cifra</b>O zero que significa quatro coisas. <small>(p. 211-222)</small></li>
+      <li><b>7 · O nada e o Cosmos</b>A história do vazio e o Mundo Implicado. <small>(p. 217, 222; A dívida impagável)</small></li>
+      <li><b>8 · O texto diz isso?</b>Verdadeiro ou falso, com a página. <small>(várias)</small></li>
+      <li><b>9 · Hackeie você</b>Oficina com uma palavra do Direito e a recusa. <small>(p. 207, 222)</small></li>
+    </ol>
+  </div></div>
+  <div class="wrap band two">
+    <div><h3>Para quem é</h3><p>Adolescentes do ensino médio, jogando em equipes. Não é preciso ter lido o texto antes: cada fase traz o trecho de que precisa, com a página.</p></div>
+    <div><h3>Quem conduz</h3><p>Graduandas e graduandos de Direito, que ligam o <b>Modo mediação</b> durante a partida para ver as orientações de cada fase.</p></div>
+  </div>
+</div>
+
+<div class="view" id="v-como-jogar"><div class="wrap pg">
+  <h1>Como jogar</h1>
+  <p><button class="btn main" data-howto>🔊 Ouvir a explicação de como jogar</button></p>
+  <section><h3>Antes da partida</h3><ul class="guide">
+    <li>Abram a seção <a href="#jogar">Jogar</a> numa tela que toda a turma consiga ver.</li>
+    <li>Dividam a turma em equipes e escrevam os nomes no placar, no topo da partida.</li>
+    <li>Combinem um acordo de respeito: o texto fala de escravidão, colonização, gênero e sexualidade.</li>
+  </ul></section>
+  <section><h3>Durante a partida</h3><ul class="guide">
+    <li>Cada fase tem uma tarefa (separar, ligar, virar cartas, responder) e uma conversa.</li>
+    <li>A mediação usa o placar (botões + e −) para dar pontos e o cronômetro (3 ou 5 min) para o tempo de cada tarefa.</li>
+    <li>Sugestão de tempo: 5 min de abertura e 10 a 15 min por fase.</li>
+  </ul></section>
+  <section><h3>A regra de ouro</h3><p class="note">Se a pergunta não tiver resposta no texto, a resposta é “o texto não diz isso”. A dúvida vai para o <b>mural de perguntas</b>, no fim da página da partida, e a turma volta a ela no final.</p></section>
+  <section><h3>Leitura em voz alta</h3><ul class="guide">
+    <li>O botão <b>🔊 Voz</b>, no pé da tela, abre o leitor. <b>Ouvir esta tela</b> lê a página ou a fase aberta, marcando em vermelho o trecho que está sendo lido.</li>
+    <li><b>Tocar para ouvir</b>: ligado, basta tocar num trecho para ouvir só ele.</li>
+    <li>Dá para pausar, parar e escolher a velocidade (devagar, normal ou rápido). Os símbolos são lidos por extenso: “∞ − ∞” vira “infinito menos infinito”.</li>
+    <li>A voz é a do próprio aparelho, em português. Se ele não tiver voz instalada, use o leitor de tela do celular ou do computador.</li>
+  </ul></section>
+  <section><h3>Bom saber</h3><p>O placar, o mural e as anotações da oficina ficam guardados só neste navegador. Para começar uma turma nova, zerem o placar e apaguem o mural.</p></section>
+  <p><a class="btn main" href="#jogar">Começar a partida</a></p>
+</div></div>
+
+<div class="view" id="v-mediacao"><div class="wrap pg">
+  <h1>Guia de mediação</h1>
+  <p class="lead">As mesmas orientações aparecem dentro do jogo quando o <b>Modo mediação</b> está ligado. Aqui elas estão juntas, para ler antes da partida.</p>
+  <section><h3>Princípios</h3><ul class="guide">
+    <li>O jogo usa só o que está no texto, com a página indicada. Se vocês derem um exemplo próprio, digam que o exemplo é de vocês, não da autora.</li>
+    <li>Não respondam em nome da autora. O que o texto não diz vai para o mural.</li>
+    <li>Discordar da autora é bem-vindo: anotem a discordância como opinião da turma.</li>
+  </ul></section>
+  <section><h3>Fase por fase</h3><ol class="guide">
+    <li><b>O molde.</b> Reforcem que o que preocupa a autora não é que um homem cis ocupe o lugar do sujeito, e sim que a forma patriarcal exija as duas posições, um sujeito e um objeto (p. 202). Pergunta aberta, sem gabarito: “onde vocês acham que esse molde aparece hoje?”.</li>
+    <li><b>Os poderes.</b> Ninguém precisa conhecer Descartes, Kant ou Hegel: a tarefa é ligar nome e verbo como o texto faz. Para “significante”: “uma palavra ou sinal que carrega um sentido”.</li>
+    <li><b>O código.</b> Cada equipe vira duas cartas e explica com as próprias palavras. Atenção com XX = 0: o texto diz que esse zero “não significa negação, mas ausência de determinação” (p. 209).</li>
+    <li><b>As figuras.</b> Alguém vai notar que (−1) × (−1) × (−1) × (−1) dá +1 na escola. Leiam a p. 209: os termos funcionam como variáveis nominais, não quantitativas.</li>
+    <li><b>O hack.</b> Deixem as equipes responderem antes de mostrar. No passo da divisão por zero, não “corrijam” a autora nem expliquem a intenção dela: leiam a nota 16 (p. 204). Fechem com a frase da p. 221.</li>
+    <li><b>A cifra.</b> Para “plenum”, o texto dá pistas: “virtualidade”, “matéria-prima” (p. 211, 218). O resto vai para o mural.</li>
+        <li><b>O nada e o Cosmos.</b> A Parte A vem das notas de física do fichamento, não da autora: digam isso à turma. A Parte B usa só as ligações que a própria Denise faz em <i>A dívida impagável</i>. Não expliquem física além do que está na tela.</li>
+    <li><b>O texto diz isso?</b> Atenção às afirmações sobre a recusa e a descolonização (p. 198, 222): elas preparam a oficina.</li>
+    <li><b>Hackeie você.</b> Não há gabarito. Devolvam as perguntas ao texto (“em que fase vimos algo parecido?”). Fechem com cada equipe apresentando sua equação e voltando ao mural.</li>
+  </ol></section>
+</div></div>
+
+<div class="view" id="v-o-texto"><div class="wrap pg">
+  <h1>Sobre o texto</h1>
+  <p class="lead">“Hackeando o sujeito: feminismo negro e recusa além dos limites da crítica”, de Denise Ferreira da Silva, traduzido por Fernanda Silva e Sousa, no livro <i>Pensamento Negro Radical</i> (Crocodilo; n-1 edições, 2021, p. 193-225). Publicado originalmente em inglês na revista <i>philoSOPHIA</i> (2018).</p>
+  <section><h3>O ponto de partida</h3><p>O texto abre com Audre Lorde e com a pergunta de Sojourner Truth, “E eu não sou uma mulher?”, que a autora toma como um convite à revolta (p. 193-195). Ela parte da leitura que Nahum Chandler faz de W.E.B. Du Bois e da bisavó dele, que Chandler chama de “figura de um X” (p. 197-201).</p></section>
+  <section><h3>Qual é o problema?</h3><p>Para a autora, é preciso ir além da crítica: por suas origens kantianas, a crítica acaba reafirmando, geralmente pela porta dos fundos da reparação, as premissas do pensamento moderno. A figura jurídica e ética do <b>sujeito</b> (autoridade e liberdade), no pensamento e nas instituições, mina o projeto crítico e emancipatório que deveria fundamentar (p. 201-202).</p></section>
+  <section><h3>A forma-patriarca</h3><p>A autora chama de forma-patriarca o molde do sujeito como “entidade decisória” (p. 205). O cidadão do contrato social é pai, proprietário, marido, negociante, fazendeiro, senhor da plantation, senhor de escravos, colono; ao decidir, já supõe outra figura sob sua autoridade (p. 205-206). Lendo Locke, ela mostra que essa autoridade sobre o doméstico fica naturalizada sob a Constituição e o Estado (p. 207).</p></section>
+  <section><h3>O hack</h3><p>Hackear não é tanto um método, mas a recusa como um modo de engajamento (p. 197). É um tipo de leitura que expõe, abala e perverte forma e fórmulas (p. 206), em três movimentos: tradução, transposição e transformação (p. 207). A partir da “carne feminina desgenerificada”, expressão de Hortense Spillers, a autora chega a (−1) = ∞ − ∞: o indeterminado (p. 216-217).</p></section>
+  <section><h3>A cifra</h3><p>O 0 do texto é uma cifra com quatro sentidos: o desaparecimento do valor (nulificação), a ausência de valor (nada), o que está além de qualquer medição (excesso) e o <i>plenum</i>, uma nova origem ou início possível (p. 211).</p></section>
+  <section><h3>A recusa</h3><p>No fim, a autora não propõe abandonar as ferramentas de pensar e existir, mas usá-las com cautela, conscientes de que podem reproduzir a violência racial, e reunir ferramentas para pensar e viver o mundo de outra forma (p. 222).</p></section>
+</div></div>
+
+<style>
+.gsearch{width:100%;max-width:520px;min-height:48px;border:2px solid var(--ink);border-radius:12px;padding:10px 14px;font-size:16px;background:var(--card);margin:6px 0 18px}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;margin:0;padding:0}
+.glist div{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.glist dt{font-family:"Archivo Black";font-size:19px;line-height:1.15;margin-bottom:6px}
+.glist dt small{font:600 13px Archivo;color:var(--mute);display:block;margin-top:3px}
+.glist dd{margin:0;font-size:15.5px}
+.gempty{color:var(--mute)}
+.gov{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,var(--ink) 55%,transparent);display:none;padding:max(3vh,12px) max(3vw,10px)}
+.gov.on{display:block}
+.gov .gbox{background:var(--bg);border:2px solid var(--ink);border-radius:18px;max-width:1100px;height:100%;margin:auto;display:flex;flex-direction:column;overflow:hidden}
+.gov header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:2px solid var(--ink)}
+.gov .gbody{overflow:auto;padding:16px 18px}
+</style>
+<div class="view" id="v-glossario"><div class="wrap pg">
+  <h1>Glossário</h1>
+  <p class="lead">Cada termo vem com a explicação que o próprio texto dá, e a página de <i>Pensamento Negro Radical</i>. Quando o texto não define um termo, ele não está aqui. As notas marcadas “N.T.” são da tradutora. Dois termos da fase 7 vêm de outro livro da autora, <i>A dívida impagável</i>, e isso está indicado.</p>
+  <input class="gsearch" type="search" data-gs="page" placeholder="Buscar um termo (ex.: cifra)" aria-label="Buscar no glossário">
+  <dl class="glist" id="glPage"></dl>
+</div></div>
+<div class="gov" id="glOv" role="dialog" aria-modal="true" aria-label="Glossário"><div class="gbox">
+  <header><h3 style="margin:0">Glossário</h3><button id="glClose">Fechar</button></header>
+  <div class="gbody"><input class="gsearch" type="search" data-gs="ov" placeholder="Buscar um termo" aria-label="Buscar no glossário"><dl class="glist" id="glOvList"></dl></div>
+</div></div>
+
+<div class="view" id="v-fontes"><div class="wrap pg">
+  <h1>Fontes</h1>
+  <section><ul class="guide">
+    <li>FERREIRA DA SILVA, Denise. Hackeando o Sujeito: feminismo negro e recusa além dos limites da crítica. Trad. Fernanda Silva e Sousa. In: BARZAGHI, Clara; PATERNIANI, Stella; ARIAS, André (Org.). <i>Pensamento Negro Radical: antologia de ensaios</i>. São Paulo: Crocodilo; n-1 edições, 2021, p. 193-225.</li>
+    <li>Autoras e autores que a própria Denise cita e que aparecem no jogo: Sojourner Truth, Hortense Spillers, Nahum Chandler, W.E.B. Du Bois, Sylvia Wynter, John Locke, Descartes, Kant, Hegel e Malcolm X.</li>
+    <li>Texto publicado originalmente em inglês: “Hacking the Subject: Black Feminism and Refusal beyond the Limits of Critique”, <i>philoSOPHIA</i>, v. 8, n. 1, 2018.</li>
+    <li>Fase 7 (O nada e o Cosmos): FERREIRA DA SILVA, Denise. <i>A dívida impagável</i>. São Paulo, 2019 (Introdução, p. 36-47; cap. I, p. 80-81; cap. II, p. 96-97, 112-113; cap. III, p. 141-145; cap. IV, p. 183). A linha do tempo do vazio vem das notas de física do fichamento do curso, feitas a partir de um vídeo de divulgação (youtube.com/watch?v=CCGT4NzClWo).</li>
+    <li>As palavras da oficina (fase 9) vêm do planejamento do curso de formação, não do texto.</li>
+  </ul></section>
+  <section><h3>O que ficou de fora desta versão</h3><p>As equações da reprodução sexual e do desejo sexual e o hackeamento delas passo a passo (figuras vi a xxii, p. 213-221).</p></section>
+</div></div>
+
+<div class="view" id="v-jogar">
+
+<style>
+header{border-bottom:2px solid var(--ink);background:var(--bg)}
+.top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;padding-block:16px}
+.brand{font-family:"Archivo Black";font-size:22px;line-height:1.1}.brand span{color:var(--red)}
+.brand small{display:block;font:14px Archivo;color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.team{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:12px;padding:4px 6px;background:var(--card)}
+.team input{width:7.5em;border:0;background:transparent;font-weight:600;font-size:16px;padding:6px}
+.team b{min-width:2ch;text-align:right;font-size:20px;font-family:"Archivo Black"}
+.team button{min-height:36px;min-width:36px;padding:0;border-width:1.5px}
+.med-t{border-color:var(--blue);color:var(--blue)}body.med .med-t{background:var(--blue);color:var(--bg)}
+.timer{display:flex;gap:6px;align-items:center}.timer b{font-family:"Archivo Black";font-size:20px;min-width:3.2ch;text-align:right}
+.timer button{min-height:36px;padding:4px 10px;border-width:1.5px}
+nav.phases{display:flex;gap:8px;overflow-x:auto;padding:12px 0 14px;scroll-snap-type:x mandatory}
+nav.phases button{flex:none;scroll-snap-align:start;border-width:1.5px;font-weight:600}
+nav.phases button[aria-current=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header>
+  <div class="wrap top">
+    <div class="brand">Partida<small>Placar, cronômetro e modo mediação</small></div>
+    <div class="tools">
+      <div id="teams" class="tools" aria-label="Placar das equipes"></div>
+      <div class="timer" aria-label="Cronômetro"><b id="clock">0:00</b><button data-m="3">3 min</button><button data-m="5">5 min</button><button id="stop">Parar</button></div>
+      <button data-howto aria-label="Ouvir como jogar">🔊 Como jogar</button>
+      <button id="glBtn">Glossário</button>
+      <button class="med-t" id="medBtn" aria-pressed="false">Modo mediação</button>
+    </div>
+  </div>
+  <div class="wrap"><nav class="phases" id="nav" aria-label="Fases do jogo"></nav></div>
+</header>
+
+<style>
+main{padding-block:clamp(22px,3.5vw,48px)}
+.lead{font-size:18.5px;max-width:68ch}
+.panel{display:grid;gap:22px}
+.box{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.box.thin{border:1.5px solid var(--line)}
+.note{border-left:5px solid var(--blue);background:var(--bsoft);padding:12px 16px;border-radius:0 10px 10px 0;max-width:72ch}
+.med-n{display:none;border:2px dashed var(--blue);border-radius:12px;padding:12px 16px;background:var(--bsoft);max-width:78ch}
+.med-n::before{content:"Para quem media";display:block;font-weight:800;color:var(--blue);margin-bottom:4px}
+body.med .med-n{display:block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.words div{border:1.5px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+.words b{font-family:"Archivo Black";font-size:20px;display:block}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+.next{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.next button{background:var(--ink);color:var(--bg)}
+</style>
+<main class="wrap"><div id="stage"></div></main>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:56px}
+.chip{border:2px solid var(--ink);border-radius:999px;padding:8px 14px;background:var(--card);font-weight:600;min-height:44px}
+.chip.sel{background:var(--ink);color:var(--bg)}
+.chip.ok{border-color:var(--ok);color:var(--ok)}.chip.bad{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.bin{border:2px dashed var(--ink);border-radius:14px;padding:14px;min-height:150px;cursor:pointer;background:var(--card)}
+.bin h3{font-size:17px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 28px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.row select{min-height:44px;border:2px solid var(--ink);border-radius:10px;background:var(--card);padding:6px 8px;font-size:16px;width:100%}
+.row i{font-style:normal;font-weight:800;font-size:20px;text-align:center}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) 28px}.row select{grid-column:1/2}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.flip{min-height:170px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:8px;border-width:2px}
+.flip .sym{font-family:"Archivo Black";font-size:40px;line-height:1;color:var(--red)}
+.flip .back{display:none;font-weight:400;font-size:15.5px}
+.flip.on .back{display:block}.flip.on .hint{display:none}
+.flip .hint{color:var(--mute);font-weight:400;font-size:14px}
+.q{display:grid;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.q p{margin:0;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opts button.bad{border-color:var(--red);color:var(--red)}
+.fb{margin:0;font-weight:400!important}.fb[hidden]{display:none}
+</style>
+
+<style>
+.eqboard{border:2px solid var(--ink);border-radius:16px;background:var(--card);padding:clamp(18px,3vw,34px);display:grid;gap:16px}
+.eq{font-family:"Archivo Black";font-size:clamp(28px,6vw,58px);line-height:1.1;text-align:center;padding:18px 0;border-block:2px solid var(--line);overflow-wrap:anywhere}
+.eq em{font-style:normal;color:var(--red)}
+.dots{display:flex;gap:6px;justify-content:center}.dots span{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink)}.dots span.on{background:var(--red);border-color:var(--red)}
+.ring{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center}
+.ring svg{width:100%;max-width:340px;margin:auto;display:block}
+@media(max-width:700px){.ring{grid-template-columns:1fr}}
+.tf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.tf .fb{grid-column:1/-1}
+@media(max-width:560px){.tf{grid-template-columns:1fr}}
+textarea{width:100%;min-height:96px;border:2px solid var(--ink);border-radius:12px;padding:10px;font-size:16px;background:var(--card)}
+.mural{margin-top:34px}
+.refs li{margin-bottom:8px}
+</style>
+
+<div class="wrap mural">
+  <div class="box thin">
+    <h3>Mural de perguntas para depois</h3>
+    <p style="margin-top:0;color:var(--mute)">Quando surgir uma dúvida que o texto não responde, anotem aqui. No fim, a turma volta a elas com a mediação.</p>
+    <textarea id="mural" aria-label="Mural de perguntas" placeholder="Ex.: o que quer dizer “plenum”?"></textarea>
+  </div>
+  <p style="color:var(--mute);font-size:14px;margin:18px 0 40px">Base: FERREIRA DA SILVA, Denise. Hackeando o Sujeito: feminismo negro e recusa além dos limites da crítica. Trad. Fernanda Silva e Sousa. In: BARZAGHI, C.; PATERNIANI, S.; ARIAS, A. (Org.). <i>Pensamento Negro Radical: antologia de ensaios</i>. São Paulo: Crocodilo; n-1 edições, 2021, p. 193-225.</p>
+</div>
+</div>
+
+<footer class="site-f"><div class="wrap">Jogo do curso de formação no pensamento de Denise Ferreira da Silva. Conteúdo baseado no texto “Hackeando o sujeito” (<i>Pensamento Negro Radical</i>, 2021, p. 193-225).</div></footer>
+
+<script>
+{
+const views=['inicio','jogar','como-jogar','mediacao','o-texto','glossario','fontes'];
+const route=()=>{const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'inicio';
+  views.forEach(n=>document.getElementById('v-'+n).classList.toggle('on',n===v));
+  document.querySelectorAll('#siteNav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));
+  document.title=(v==='inicio'?'':document.querySelector('#siteNav a[href="#'+v+'"]').textContent+' · ')+'Hackeando o Sujeito';
+  window.scrollTo(0,0)};
+window.addEventListener('hashchange',route);route();
+}
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const st={team:[['Equipe 1',0],['Equipe 2',0],['Equipe 3',0]],phase:0,notes:{},mural:''};
+try{const s=JSON.parse(localStorage.getItem('hack-jogo')||'null');if(s)Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('hack-jogo',JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const src=p=>`<span class="src">(${p})</span>`;
+const med=t=>`<div class="med-n">${t}</div>`;
+
+/* placar */
+function teams(){
+  $('#teams').innerHTML=st.team.map((t,i)=>`<div class="team"><input aria-label="Nome da equipe ${i+1}" data-i="${i}" value="${esc(t[0])}"><b>${t[1]}</b><button data-d="-1" data-i="${i}" aria-label="Tirar ponto">−</button><button data-d="1" data-i="${i}" aria-label="Dar ponto">+</button></div>`).join('');
+}
+$('#teams').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.team[b.dataset.i][1]=Math.max(0,st.team[b.dataset.i][1]+ +b.dataset.d);save();teams()});
+$('#teams').addEventListener('change',e=>{if(e.target.dataset.i!=null){st.team[e.target.dataset.i][0]=e.target.value;save()}});
+
+/* cronômetro */
+let left=0,tick=null;
+const show=()=>{$('#clock').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('#clock').style.color=left&&left<=30?'var(--red)':''};
+document.querySelectorAll('.timer [data-m]').forEach(b=>b.addEventListener('click',()=>{left=b.dataset.m*60;clearInterval(tick);tick=setInterval(()=>{left=Math.max(0,left-1);show();if(!left)clearInterval(tick)},1000);show()}));
+$('#stop').addEventListener('click',()=>{clearInterval(tick);left=0;show()});
+
+$('#medBtn').addEventListener('click',()=>{const on=document.body.classList.toggle('med');$('#medBtn').setAttribute('aria-pressed',on)});
+$('#mural').value=st.mural||'';$('#mural').addEventListener('input',e=>{st.mural=e.target.value;save()});
+
+/* componente: pergunta de múltipla escolha */
+let qid=0;const QA={};
+function mc(p,opts,right,why,no){const id='q'+(qid++);QA[id]={right,why,no};
+  return `<div class="q" id="${id}"><p>${p}</p><div class="opts">${opts.map((o,i)=>`<button data-q="${id}" data-o="${i}">${o}</button>`).join('')}</div><p class="fb" hidden></p></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const d=QA[b.dataset.q],box=$('#'+b.dataset.q),ok=+b.dataset.o===d.right;
+  box.querySelectorAll('button').forEach(x=>x.classList.remove('ok','bad'));b.classList.add(ok?'ok':'bad');
+  const f=box.querySelector('.fb');f.hidden=false;f.innerHTML=(ok?'<b style="color:var(--ok)">Isso!</b> ':'<b style="color:var(--red)">Ainda não.</b> ')+(ok?d.why:(d.no||'Conversem na equipe e tentem de novo.'))});
+
+/* componente: ligar colunas */
+function match(id,pairs){const opts=shuffle(pairs.map(p=>p[1]));
+  return `<div id="${id}">${pairs.map((p,i)=>`<div class="row"><b>${p[0]}</b><select data-a="${esc(p[1])}" aria-label="${esc(p[0])}"><option value="">escolha…</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select><i aria-live="polite"></i></div>`).join('')}</div><div class="next" style="margin-top:12px"><button data-check="${id}">Conferir</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-check]');if(!b)return;let n=0;const w=$('#'+b.dataset.check);
+  w.querySelectorAll('select').forEach(s=>{const ok=s.value===s.dataset.a;n+=ok;const i=s.parentElement.querySelector('i');i.textContent=s.value?(ok?'✓':'✗'):'';i.style.color=ok?'var(--ok)':'var(--red)'});
+  w.dispatchEvent(new CustomEvent('checked',{detail:n}))});
+
+/* ===== FASES ===== */
+const P=[];
+
+P.push({t:'Abertura',r:()=>`<div class="panel">
+<div class="hero"><div>
+<h2>Vamos hackear um molde</h2>
+<p class="lead">Este jogo é sobre o texto <b>“Hackeando o sujeito”</b>, da filósofa Denise Ferreira da Silva, publicado no livro <i>Pensamento Negro Radical</i> ${src('2021, p. 193-222')}. Vocês jogam em equipes, em 9 fases. Cada fase tem uma tarefa e uma conversa.</p>
+<div class="note" style="margin-bottom:14px;border-left-color:var(--red);background:var(--soft)">O texto começa com a pergunta de Sojourner Truth, ex-escravizada e abolicionista: <b>“E eu não sou uma mulher?”</b> ${src('p. 194-195')}. A autora toma essa pergunta “como um convite à revolta” ${src('p. 195')}.</div>
+<div class="note"><b>Regra de ouro:</b> se a pergunta não tiver resposta no texto, a resposta é “o texto não diz isso”. Anotem no mural lá embaixo e voltamos a ela no final.</div>
+</div>
+<svg viewBox="0 0 420 300" role="img" aria-label="Um X grande cortado por uma barra, cercado pelos símbolos do texto">
+<g font-family="Archivo Black" fill="currentColor">
+<text x="210" y="205" font-size="210" text-anchor="middle">X</text>
+<line x1="95" y1="40" x2="175" y2="270" stroke="var(--red)" stroke-width="18" stroke-linecap="round"/>
+<g font-size="26" fill="var(--mute)"><text x="20" y="44">XX</text><text x="340" y="52">XY</text><text x="22" y="150">+</text><text x="372" y="150">−</text><text x="30" y="272">0</text><text x="350" y="276">∞</text><text x="290" y="28">ψ</text><text x="300" y="250">⇒</text><text x="80" y="210">=</text></g>
+</g></svg></div>
+<div class="words">
+<div><b>Sujeito</b>No texto, é a figura que tem <i>autoridade para decidir</i>: uma “entidade decisória” ${src('p. 205')}.</div>
+<div><b>Forma</b>Um <i>molde</i>. Ao mesmo tempo uma montagem e uma regra, uma fórmula ${src('p. 205')}.</div>
+<div><b>Hackear</b>Um tipo de leitura que desmonta e remonta peças para expor, abalar e perverter formas e fórmulas ${src('p. 206')}. Para a autora, não é tanto um método, mas “a recusa como um modo de engajamento” ${src('p. 197')}.</div>
+</div>
+${med(`<p>O jogo usa só o que está no texto, com a página indicada. Se vocês derem um exemplo próprio, digam que o exemplo é de vocês, não da autora.</p><p>O texto fala de escravidão, colonização, gênero e sexualidade. Antes de começar, combinem com a turma um acordo de respeito e avisem que qualquer pessoa pode fazer uma pausa.</p><p>Sugestão de tempo: 5 min de abertura; 10 a 15 min por fase. Use o placar no topo para dar pontos às equipes.</p>`)}
+</div>`});
+
+P.push({t:'1 · O molde',r:()=>{
+const items=[['pai','A'],['proprietário','A'],['marido','A'],['negociante','A'],['fazendeiro','A'],['senhor da plantation','A'],['senhor de escravos','A'],['colono','A'],['terra','B'],['servas','B'],['nativas','B'],['escravas','B']];
+setTimeout(()=>sorter(shuffle(items)),0);
+return `<div class="panel"><div><h2>Fase 1 · Quem decide?</h2>
+<p class="lead">Para a autora, quem assina o “contrato social”, o <b>cidadão</b>, vem com uma lista de papéis. E, no momento em que decide, já existe outra figura debaixo da autoridade dele ${src('p. 205-206')}.</p></div>
+<div class="box"><h3>Tarefa: separem as peças</h3><p style="margin-top:0">Toquem numa peça e depois na coluna certa. Para devolver, toquem na peça de novo.</p>
+<div class="chips" id="pool"></div>
+<div class="two" style="margin-top:14px"><div class="bin" data-bin="A"><h3>O cidadão que decide é…</h3><div class="chips"></div></div><div class="bin" data-bin="B"><h3>Ligado a / sob a autoridade dele</h3><div class="chips"></div></div></div>
+<div class="next" style="margin-top:14px"><button id="sortCheck">Conferir</button></div>
+<div id="sortOut" hidden style="margin-top:14px" class="note"><b>No texto:</b> o cidadão é pai, proprietário, marido, negociante, fazendeiro, senhor da plantation, senhor de escravos, colono; e está vinculado à terra, às servas, nativas e escravas ${src('p. 205')}. O texto também cita as relações em que outras pessoas viram “objetos”: conquista, casamento, título, contrato ${src('p. 205')}. A autora chama esse molde de <b>forma-patriarca</b>: ele junta <i>autodeterminação</i> (decidir sobre si) e <i>dominação</i> (decidir sobre outros) ${src('p. 206')}.</div></div>
+<div class="box thin"><h3>E por que isso não aparece escrito na lei?</h3><p style="margin:0">A autora lê John Locke: os homens que cedem sua liberdade ao corpo político não cedem a autoridade que têm como patriarcas sobre o doméstico. Por isso a autoridade patriarcal não precisa ser escrita na figura do cidadão: ela é <b>naturalizada</b> (“como Direito Divino”) ${src('p. 207')}.</p></div>
+${med(`<p>Ponto do texto para reforçar: o que preocupa a autora não é que um homem cis ocupe o lugar do sujeito, e sim que o traço de gênero-sexo da forma patriarcal exija as duas posições, um sujeito e um objeto (p. 202).</p><p>A autora explica, na nota 18 (p. 205), que aproximar “escrava” e “nativa” serve para destacar como o patriarcado opera na dominação colonial.</p><p>Pergunta aberta para as equipes (sem gabarito): “Onde vocês acham que esse molde aparece hoje?”. Ouçam e anotem; não respondam em nome da autora.</p>`)}
+</div>`}});
+
+const SO={items:[],sel:null,where:{}};
+function paintSort(){const pool=$('#pool');if(!pool)return;['pool','A','B'].forEach(k=>{const el=k==='pool'?pool:document.querySelector(`[data-bin=${k}] .chips`);el.innerHTML=SO.items.filter(i=>(SO.where[i[0]]||'pool')===k).map(i=>`<button class="chip${SO.sel===i[0]?' sel':''}" data-c="${esc(i[0])}">${i[0]}</button>`).join('')})}
+function sorter(items){SO.items=items;SO.sel=null;SO.where={};paintSort();
+  $('#sortCheck').addEventListener('click',()=>{document.querySelectorAll('#stage .bin .chip').forEach(ch=>{const it=SO.items.find(i=>i[0]===ch.dataset.c);ch.classList.add(it[1]===SO.where[it[0]]?'ok':'bad')});$('#sortOut').hidden=false})}
+$('#stage').addEventListener('click',e=>{const c=e.target.closest('[data-c]');const bin=e.target.closest('[data-bin]');
+  if(c){const k=c.dataset.c,w=SO.where;if(w[k]&&w[k]!=='pool'&&SO.sel!==k){w[k]='pool';SO.sel=null}else SO.sel=SO.sel===k?null:k;paintSort();return}
+  if(bin&&SO.sel){SO.where[SO.sel]=bin.dataset.bin;SO.sel=null;paintSort()}});
+
+P.push({t:'2 · Os poderes',r:()=>`<div class="panel"><div><h2>Fase 2 · O sujeito de quatro dimensões</h2>
+<p class="lead">A autora desenha o sujeito jurídico-político como uma figura de quatro dimensões: <b>racionalidade, liberdade, igualdade e autoridade</b>. A autoridade ela marca com a letra grega <b>ψ</b> (psi) ${src('p. 207')}.</p></div>
+<div class="two">
+<div class="box"><h3>Jogo A · Quem faz o quê?</h3><p style="margin-top:0">O texto diz que estas figuras seguem o mesmo molde: o do sujeito no momento da decisão ${src('p. 206')}. Liguem cada uma ao seu verbo.</p>
+${match('mA',[['Descartes','aquele que sabe'],['Kant','aquele que julga'],['Hegel','aquele que reconhece'],['A ciência','aquele que mede']])}</div>
+<div class="box"><h3>Jogo B · As três camadas</h3><p style="margin-top:0">Quando o X é usado para hackear o molde, ele expõe as funções do poder colonial e patriarcal em três camadas externas ${src('p. 206')}. Liguem cada figura ao seu campo.</p>
+${match('mB',[['Sujeito (da filosofia)','Verdade'],['Cidadão','Direito'],['Humano','Valor']])}</div></div>
+<div class="box thin"><h3>E o “humano”?</h3><p style="margin:0">A autora lembra que a <b>humanidade é um significante racial</b>. A humanidade surge como conceito ético no Iluminismo, mas foram os enquadramentos científicos da diferença racial e cultural (do fim do século XIX a meados do XX) que limitaram seu atributo, a dignidade, à branquidade e à Europa. Por isso, dizer que racialização é igual a desumanização é uma tautologia: “o humano é também um produto do conhecimento racial” ${src('p. 202-203')}.</p></div>
+${med(`<p>Ninguém precisa conhecer Descartes, Kant ou Hegel para jogar: a tarefa é só ligar nome e verbo como o texto faz.</p><p>Se perguntarem o que é “significante”, uma saída honesta é: “uma palavra ou sinal que carrega um sentido”. Se a dúvida for além disso, vai para o mural.</p>`)}
+</div>`});
+
+P.push({t:'3 · O código',r:()=>{
+const C=[['1 · 0','<b>Presença</b> (1) e <b>ausência</b> (0) de um atributo. Aqui, o atributo é a autoridade. O zero “não significa negação, mas ausência de determinação”.','p. 208-209'],
+['+ · −','No cálculo racial, <b>+</b> é o que é valorado e <b>−</b> o que não é; com Sylvia Wynter, “selecionado” (+) e “não selecionado” (−) pela Evolução (p. 208-209). Atenção: nas equações da reprodução, o <b>+</b> quer dizer “com” (p. 212) e o <b>−</b> pode querer dizer “sem”','p. 213'],
+['XX · XY','Pares de cromossomos. A autora traduz conceitos em símbolos da biologia (p. 207): XX indica feminino e XY indica masculino','p. 212'],
+['−1','O homem negro na gramática racial: ele <b>não está fora</b> da forma-patriarca; foi escrito para significar a <b>falha</b> dela.','p. 210'],
+['= · ⇒','<b>Equivalência</b> e <b>consequência ou resultado</b>. A autora move as peças de um lado para o outro desses sinais.','p. 207'],
+['0','A <b>cifra</b>: um zero com quatro sentidos ao mesmo tempo. É a fase 6!','p. 211'],
+['∞ − ∞','Infinito menos infinito: o <b>indeterminado</b>, que a autora toma para significar o 0 como cifra: “tudo e nada”.','p. 217'],
+['\\','O <b>hack</b>: marca que atravessa rapidamente formas e suspende o significado usual do que vem depois dela. Serve para <b>distinguir</b> o X da autora de outros usos do X, como o de Malcolm X e o de Du Bois.','p. 217']];
+return `<div class="panel"><div><h2>Fase 3 · As peças do código</h2>
+<p class="lead">A autora transforma ideias em símbolos de matemática e de biologia. Eles são “peças de uma imagem elaborada para quebrar um código” ${src('p. 207')}. A própria autora chama o uso da matemática de “truque representacional” ${src('nota 16, p. 204')}.</p></div>
+<div class="cards">${C.map(c=>`<button class="flip" aria-expanded="false"><span class="sym">${c[0]}</span><span class="hint">Toque para virar</span><span class="back">${c[1]} ${src(c[2])}</span></button>`).join('')}</div>
+<div class="box"><h3>Rodada rápida</h3>
+${mc('Nas figuras de gênero, o que o 0 mostra?',['Ausência de determinação: não ter o poder de decidir','Negação: a pessoa não existe','Um erro de conta'],0,'1 e 0 marcam presença e ausência de autoridade (p. 208), e o zero “não significa negação, mas ausência de determinação” (p. 209).')}
+${mc('Para a autora, o homem negro (−1) está fora da forma-patriarca?',['Sim, totalmente fora','Não: foi escrito para significar a falha dela'],1,'É o ponto central da p. 210.')}
+${mc('Por que a autora usa símbolos de matemática?',['Porque acha que a matemática explica a existência','Como um “truque representacional” para desmontar e remontar ideias'],1,'Na nota 16 (p. 204) ela diz que nada do que faz supõe que a matemática tenha uma relação privilegiada com a ontologia.')}
+</div>
+${med(`<p>Deixe cada equipe virar duas cartas e explicar para a turma com as próprias palavras, lendo o verso.</p><p>Atenção com XX = 0: é como a forma-patriarca representa a mulher. O texto diz que esse zero “não significa negação, mas ausência de determinação” (p. 209).</p>`)}
+</div>`}});
+document.addEventListener('click',e=>{const f=e.target.closest('.flip');if(f){f.classList.toggle('on');f.setAttribute('aria-expanded',f.classList.contains('on'))}});
+
+P.push({t:'4 · As figuras',r:()=>{
+const F=[['i','Homem Branco','1 × 1 × 1 × 1 (autoridade)',0,'p. 208-209'],['ii','Mulher Branca','1 × 1 × 1 × 0 (maternidade)',1,'p. 209'],['iii','Homem Negro','(−1) × (−1) × (−1) × (−1) (autoridade)',2,'p. 210'],['iv','Mulher Negra','(−1) × (−1) × (−1) × 0 (maternidade)',1,'p. 211']];
+return `<div class="panel"><div><h2>Fase 4 · As figuras</h2>
+<p class="lead">Antes do hack, a autora monta figuras multiplicando os quatro atributos: racionalidade × liberdade × igualdade × autoridade (ou maternidade) ${src('p. 208-211')}. Calculem cada figura como o texto faz.</p></div>
+<div class="box">${F.map(f=>mc(`Figura ${f[0]} · <b>${f[1]}</b>: ${f[2]} = ?`,['1','0','−1'],f[3],`O texto chega a esse resultado (${f[4]}).`,f[0]==='iii'?'Na conta da escola, dá 1. Mas o texto escreve −1: aqui os números funcionam “como variáveis nominais, e não variáveis quantitativas” (p. 209). Tentem a resposta do texto.':null)).join('')}</div>
+<div class="two">
+<div class="box thin"><h3>Figura v · a figura de um X</h3><p style="margin:0">Racionalidade (0), liberdade (0), igualdade (0), maternidade (0). Na cena do patriarcado, a mulher negra “não tem relação para formar (0). Isto/ela é a figura de um X” ${src('p. 211')}. Seu não valor “não significa negação, mas nada” ${src('p. 211')}.</p></div>
+<div class="box thin"><h3>De onde vem o X?</h3><p style="margin:0">Nahum Chandler chama a bisavó do pensador W.E.B. Du Bois, uma mulher sem nome nem história de vida registrados, de “figura de um X” ${src('p. 197, 200')}. Para Chandler, “ela não é um nada” ${src('p. 200')}. A autora propõe “sequestrar” esse X e hackeá-lo ${src('p. 200, 204')}.</p></div></div>
+${med(`<p>A figura iii é o ponto de atenção: alguém vai notar que (−1) × (−1) × (−1) × (−1) dá +1 na escola. Ótima observação. Leiam a p. 209: os termos funcionam como variáveis nominais, não quantitativas. Não expliquem além disso.</p><p>Sobre o homem negro, o texto diz que ele não está fora da forma-patriarca, mas foi escrito para significar uma falha da autoridade patriarcal (p. 210). Sobre a mulher negra: “Tudo que ela tem é a maternidade” (p. 211).</p>`)}
+</div>`}});
+
+const S=[
+{eq:'XX = 0 &nbsp; +1 &nbsp; −1',h:'As premissas',x:`Da fase anterior: mulher branca e mulher negra compartilham a “incapacidade de formar”, ou seja, <b>XX = 0</b>. Mas os sinais <b>+1</b> e <b>−1</b> indicam “duas posições diferentes na cena ética do valor” ${src('p. 216')}.<br><br>Quem entra na conta é a <b>“carne feminina desgenerificada”</b>, expressão de Hortense Spillers: a escrava negra que “permanece na carne, ao mesmo tempo mãe e despossuída de mãe” ${src('p. 203, 206')}. Sobre ela, o texto diz: “não forma nada; não causa nada” ${src('p. 216')}.`,m:'Leiam as premissas devagar. A autora chama a carne feminina desgenerificada também de “o sexual no corpo colonial (escravo e nativo) feminino” (p. 211).'},
+{eq:'XX × (−1) = XX × (+1)<br>0 × (−1) = 0 × (+1)',h:'Passo 1',x:`A autora aproveita essa instabilidade e propõe a igualdade ${src('p. 216')}. Qualquer número vezes zero dá zero: os dois lados dão 0.`,q:['Essa igualdade é verdadeira?',['Sim','Não'],0,'0 = 0. Por enquanto, matemática de escola mesmo.'],m:'Deixe as equipes responderem antes de mostrar.'},
+{eq:'(−1) = <em>(0 × (+1)) / 0</em>',h:'Passo 2',x:`A autora move o 0 para o outro lado do “=”, onde seu papel “muda de multiplicação para divisão” ${src('p. 217')}.`,q:['Na matemática da escola, pode dividir por zero?',['Pode','Não pode'],1,'Não pode. Este texto não comenta esse ponto; ele diz, na nota 16 (p. 204), que o uso de símbolos matemáticos é um “truque representacional”. Em outro livro, a autora escreve que “é impossível dividir algo por zero” (A dívida impagável, p. 143).'],m:'Momento de surpresa do jogo. Não “corrijam” a autora nem expliquem a intenção dela além do que está escrito: leiam a nota 16 (p. 204).'},
+{eq:'(−1) = <em>0 / 0</em> &nbsp;ou&nbsp; (−1) = <em>∞ − ∞</em>',h:'Passo 3',x:`Agora representada como <b>−1</b> (“uma forma puramente racial”), a carne feminina desgenerificada assume a forma de <b>∞ − ∞</b> (infinito menos infinito): o <b>indeterminado</b>, que a autora toma para significar o 0 como cifra, “tudo e nada” ${src('p. 217')}.`,m:'Peçam que alguém da turma explique “indeterminado” com as próprias palavras.'},
+{eq:'<em>\\</em>XX + XY ⇒ 0',h:'O hack',x:`Com o hack (\\), a autora distingue o seu X de outros usos ${src('p. 217')}. Em <b>\\XX + XY ⇒ 0</b>, “a mulher hackeada (nunca mãe ou esposa) representa o 0 (a cifra) como ∞ − ∞ (o plenum)” ${src('p. 217')}.`,m:'Se perguntarem pelo uso de Malcolm X: o texto cita o X como rejeição do sobrenome herdado do proprietário de escravos (p. 217).'},
+{eq:'<em>\\</em>X ⇒ −Y + 0',h:'Onde a conta chega',x:`Depois de hackear as equações, a figura de um X fica sem a forma masculina (−Y) e representa o plenum (+0), “as possibilidades ilimitadas e indetermináveis” ${src('p. 221')}. O texto a resume assim: “Mãe de ninguém; esposa de ninguém” ${src('p. 221')}.`,m:'Fechem a fase lendo a frase da p. 221. As equações intermediárias (p. 213-221) não estão no jogo; perguntas sobre elas vão para o mural.'}];
+let step=0;
+P.push({t:'5 · O hack',r:()=>{setTimeout(drawStep,0);return `<div class="panel"><div><h2>Fase 5 · A conta proibida</h2>
+<p class="lead">A autora resolve a equação para “derivar o valor” da carne feminina desgenerificada ${src('p. 217')}. Avancem passo a passo.</p></div>
+<div class="eqboard" id="eqb"></div></div>`}});
+function drawStep(){const s=S[step],b=$('#eqb');if(!b)return;qid=qid;
+  b.innerHTML=`<div class="dots">${S.map((_,i)=>`<span class="${i<=step?'on':''}"></span>`).join('')}</div><h3>${s.h}</h3><div class="eq">${s.eq}</div><p style="margin:0;max-width:72ch">${s.x}</p>${s.q?mc(...s.q):''}${med(s.m)}
+  <div class="next"><button id="prev" ${step?'':'disabled'} style="background:var(--card);color:var(--ink)">Voltar</button><button id="fwd">${step<S.length-1?'Próximo passo':'Ir para a fase 6'}</button></div>`;
+  $('#prev').onclick=()=>{step--;drawStep()};$('#fwd').onclick=()=>{if(step<S.length-1){step++;drawStep()}else go(6)}}
+
+P.push({t:'6 · A cifra',r:()=>{setTimeout(()=>{$('#mC').addEventListener('checked',ring)},0);return `<div class="panel"><div><h2>Fase 6 · O zero que é tudo</h2>
+<p class="lead">O 0 da autora é uma <b>cifra</b>: um zero que significa quatro coisas ao mesmo tempo ${src('p. 211')}. Cada sentido certo acende um pedaço do zero.</p></div>
+<div class="ring box"><svg viewBox="0 0 200 200" role="img" aria-label="Um zero em quatro arcos que acendem"><g fill="none" stroke-width="26" stroke-linecap="butt">
+${[0,1,2,3].map(i=>{const a0=(i*90-88)*Math.PI/180,a1=(i*90-2)*Math.PI/180,rx=62,ry=82;return `<path id="arc${i}" d="M${100+rx*Math.cos(a0)} ${100+ry*Math.sin(a0)} A${rx} ${ry} 0 0 1 ${100+rx*Math.cos(a1)} ${100+ry*Math.sin(a1)}" stroke="var(--line)"/>`}).join('')}
+</g><text x="100" y="108" text-anchor="middle" font-family="Archivo Black" font-size="18" fill="currentColor" id="ringT">?</text></svg>
+<div>${match('mC',[['Desaparecimento do valor','nulificação'],['Nada','ausência de valor'],['Excesso','o que está além de qualquer medição'],['Plenum','virtualidade, como uma nova origem ou início possível']])}</div></div>
+<div class="note">A autora quer que, “em vez de nada (XX=0)”, a carne feminina desgenerificada seja um referente da cifra ${src('p. 212')}. No fim, ela fala de “um Nada que quer dizer Tudo e Qualquer Coisa” além do mundo como o conhecemos ${src('p. 222')}.</div>
+${med(`<p>Para “plenum”, o próprio texto dá pistas: “virtualidade”, “matéria-prima” (p. 211, 218). Se a turma quiser ir além, anotem no mural.</p>`)}
+</div>`}});
+function ring(e){const sel=[...document.querySelectorAll('#mC select')];sel.forEach((s,i)=>{const p=$('#arc'+i);if(p)p.setAttribute('stroke',s.value===s.dataset.a?'var(--red)':'var(--line)')});$('#ringT').textContent=e.detail===4?'tudo':e.detail+' de 4'}
+
+P.push({t:'7 · O nada e o Cosmos',r:()=>{setTimeout(()=>{sky(0);$('#mK').addEventListener('checked',e=>sky(e.detail))},0);
+const V=[['Atomistas (Grécia Antiga)','Os átomos se movem no vazio.',1],['Aristóteles','Nega o vazio: sempre há substância, o éter, a quinta-essência.',0],['Descartes (séc. XVII)','Plenum: tudo é cheio, com vórtices.',0],['Newton','Átomos interagem pela gravidade e se propagam no vazio; a estabilidade da Lua e dos planetas depende dele.',1],['Século XIX','A luz, como onda, precisaria de um meio: o éter luminífero. Maxwell mostra que a luz é onda eletromagnética.',0],['Einstein (1905)','O éter é desnecessário: a luz se propaga no vazio.',1],['Física quântica','Nada fica parado; pela incerteza de Heisenberg, não existe energia zero, e surgem flutuações.',0]];
+return `<div class="panel"><div><h2>Fase 7 · O nada e o Cosmos</h2>
+<p class="lead">No texto do jogo, o 0 da autora é a cifra: “tudo e nada” ${src('p. 217')}. Em outro livro, <i>A dívida impagável</i>, a própria Denise liga esse nada à física e ao cósmico. Nesta fase, a turma viaja pela história do vazio e depois vê onde a autora entra.</p></div>
+<div class="box"><h3>Parte A · O vazio existe?</h3><p style="margin-top:0">Para cada visão, a equipe responde: aqui o espaço pode estar vazio? <span style="color:var(--mute)">Fonte: notas de física do fichamento do curso, a partir de um vídeo de divulgação; não é do livro.</span></p>
+${V.map(v=>mc(`<b>${v[0]}.</b> ${v[1]}`,['Tem vazio','Não tem vazio'],v[2]?0:1,v[2]?'Para essa visão, existe vazio.':(v[0]==='Física quântica'?'O “vazio” quântico não é um nada parado: nele não existe energia zero.':'Para essa visão, não existe vazio: tudo está cheio.'))).join('')}</div>
+<div class="box" style="background:#0f1530;color:#eef0ff;border-color:#0f1530"><h3>Parte B · Onde Denise entra</h3><p style="margin-top:0;color:#c9cff0">Liguem cada ideia ao que a autora diz sobre ela em <i>A dívida impagável</i>. Cada acerto liga duas estrelas.</p>
+<div class="ring" style="align-items:start"><svg id="skyS" viewBox="0 0 400 300" role="img" aria-label="Céu com estrelas que se ligam a cada acerto"></svg>
+<div style="--card:#151c3d;--ink:#eef0ff;--line:#2c3566;--bg:#0f1530;color:#eef0ff">${match('mK',[['Física clássica (Galileu, Descartes, Newton)','a matéria pensada por noções abstratas: solidez, extensão, peso, gravidade, movimento (p. 36-37)'],['Não-localidade','tudo tem uma existência atual (espaço-tempo) e virtual (não-local) (p. 45)'],['Partículas implicadas (emaranhadas)','existem umas com as outras, sem espaço-tempo (p. 45)'],['Plenum de Leibniz','tudo no universo coexiste (p. 45; p. 112-113)'],['Mundo Implicado (Corpus Infinitum)','cada existente é expressão singular de todos os outros do universo (p. 46-47)']])}</div></div></div>
+<div class="two">
+<div class="box thin"><h3>Mundo como Plenum, não como Universo</h3><p style="margin:0">A autora contrasta o universo de Newton, feito de corpos sólidos em movimento, com o “Mundo como Plenum” (<i>A dívida impagável</i>, p. 96-97). Ela diz que se inspira nos “fracassos da física quântica” e nas heroínas de Octavia E. Butler (p. 183). E propõe contemplar a Coisa “em direção ao cósmico (o abismo)” (p. 80-81).</p></div>
+<div class="box thin"><h3>A divisão por zero, de novo</h3><p style="margin:0">No ensaio da Equação de Valor, a própria autora escreve que “é impossível dividir algo por zero” e explica que escolheu ∞ − ∞ para um resultado que não tem forma (<i>A dívida impagável</i>, p. 143). Esse resultado é “conteúdo sem forma ou matéria prima” (p. 143-144).</p></div></div>
+<div class="note">De volta ao livro do jogo: o nada da figura de um X é “um Nada que quer dizer Tudo e Qualquer Coisa” além do mundo como o conhecemos hoje ${src('p. 222')}.</div>
+${med(`<p>A Parte A vem das notas de física do fichamento do curso, não da autora. Digam isso à turma. A Parte B usa só ligações que a própria Denise faz em <i>A dívida impagável</i>.</p><p>Não expliquem física além do que está na tela. Se a turma quiser saber mais sobre emaranhamento ou vácuo quântico, anotem no mural.</p><p>Pergunta aberta para fechar (sem gabarito): “Para vocês, o nada é ausência ou possibilidade?”.</p>`)}
+</div>`}});
+function sky(n){const s=$('#skyS');if(!s)return;let r=7,st='';for(let i=0;i<70;i++){r=(r*9301+49297)%233280;const x=r/233280*400;r=(r*9301+49297)%233280;const y=r/233280*300;st+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(i%3)*.5+.6}" fill="#cfd6ff" opacity="${.35+(i%4)*.15}"/>`}
+const P=[[60,70],[170,40],[300,80],[340,200],[200,240],[80,210]],L=[[0,1],[1,2],[2,3],[3,4],[4,5]];
+let ln=L.map((l,i)=>`<line x1="${P[l[0]][0]}" y1="${P[l[0]][1]}" x2="${P[l[1]][0]}" y2="${P[l[1]][1]}" stroke="#ff6b74" stroke-width="2.5" opacity="${i<n?1:0}" style="transition:opacity .6s"/>`).join('');
+if(n>=5)ln+=`<line x1="80" y1="210" x2="60" y2="70" stroke="#ff6b74" stroke-width="2.5"/>`;
+s.innerHTML=`<rect width="400" height="300" rx="14" fill="#0b1026"/>${st}${ln}${P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#fff"/><circle cx="${p[0]}" cy="${p[1]}" r="14" fill="#fff" opacity=".15"/>`).join('')}<text x="200" y="160" text-anchor="middle" fill="#eef0ff" font-family="Archivo Black" font-size="${n>=5?20:15}">${n>=5?'Mundo Implicado':n+' de 5'}</text>`}
+
+const TF=[
+['Para a autora, o problema é só um homem cis ocupar o lugar de sujeito.',0,'Falso. O que preocupa é que o traço de gênero-sexo da forma patriarcal exija as duas posições: um sujeito e um objeto (p. 202).'],
+['O homem negro está fora da forma-patriarca.',0,'Falso. Foi escrito para significar a falha dela (p. 210).'],
+['No cidadão, a autoridade de patriarca está escrita com todas as letras.',0,'Falso. Lendo Locke, a autora diz que ela não tem que ser explicitada: é naturalizada (p. 207).'],
+['A autora diz que a humanidade é um significante racial.',1,'Verdadeiro (p. 202-203).'],
+['A autora usa a matemática porque acredita que ela explica a existência.',0,'Falso. É um “truque representacional” (nota 16, p. 204).'],
+['Para o texto, a carne feminina desgenerificada “não forma nada; não causa nada”.',1,'Verdadeiro (p. 216).'],
+['Hackear, no texto, é um tipo de leitura.',1,'Verdadeiro: leitura que é ao mesmo tempo imagem, composição e recomposição (p. 206).'],
+['Para a autora, hackear é sobretudo um método.',0,'Falso. “Não é tanto um método, mas a recusa como um modo de engajamento” (p. 197).'],
+['Partindo de Hegel, o texto diz que o X representa negação sem possibilidade de sublação: permanecer no momento da oposição.',1,'Verdadeiro (p. 215).'],
+['A autora propõe abandonar as ferramentas de pensamento que temos.',0,'Falso. Ela propõe usá-las com cautela, sabendo que podem reproduzir a violência racial, e reunir ferramentas para pensar e viver o mundo de outra forma (p. 222).'],
+['Para o texto, a descolonização é o único nome adequado à justiça.',1,'Verdadeiro (p. 198).']];
+P.push({t:'8 · Verdade ou não?',r:()=>`<div class="panel"><div><h2>Fase 8 · O texto diz isso?</h2><p class="lead">Cada equipe responde na sua vez. Vale ponto no placar.</p></div>
+<div class="box">${TF.map((t,i)=>`<div class="tf" id="tf${i}"><div><b>${i+1}.</b> ${t[0]}</div><div class="opts"><button data-tf="${i}" data-v="1">O texto diz</button><button data-tf="${i}" data-v="0">Não diz</button></div><p class="fb" hidden></p></div>`).join('')}</div>
+${med('Quando a equipe errar, leia a explicação e a página. Se alguém discordar da autora, ótimo: anote a discordância no mural como opinião da turma.')}</div>`});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;const t=TF[b.dataset.tf],row=$('#tf'+b.dataset.tf),ok=+b.dataset.v===t[1];
+  row.querySelectorAll('button').forEach(x=>x.classList.remove('ok','bad'));b.classList.add(ok?'ok':'bad');const f=row.querySelector('.fb');f.hidden=false;f.innerHTML=(ok?'<b style="color:var(--ok)">Acertou.</b> ':'<b style="color:var(--red)">Não foi dessa vez.</b> ')+t[2]});
+
+const W=['dignidade','cidadão','família','propriedade'];
+let word=W[0];
+P.push({t:'9 · Hackeie você',r:()=>{const n=st.notes[word]||['','',''];return `<div class="panel"><div><h2>Fase 9 · Oficina de hack</h2>
+<p class="lead">Agora é a vez de vocês. A imagem da autora envolve três movimentos: tradução, transposição e transformação ${src('p. 207')}. Escolham uma palavra do Direito e tentem os três.</p></div>
+<div class="opts" id="wsel">${W.map(w=>`<button class="chip${w===word?' sel':''}" data-w="${w}">${w}</button>`).join('')}</div>
+<div class="two">
+<div class="box thin"><h3>1 · Tradução</h3><p style="margin-top:0">A autora troca conceitos por símbolos ${src('p. 207')}. Que símbolos vocês dariam para “${word}”?</p><textarea data-n="0">${esc(n[0])}</textarea></div>
+<div class="box thin"><h3>2 · Transposição</h3><p style="margin-top:0">Ela coloca os símbolos numa equação e move as peças de um lado para o outro do “=” ou do “⇒” ${src('p. 207')}. Montem a de vocês.</p><textarea data-n="1">${esc(n[1])}</textarea></div>
+<div class="box thin"><h3>3 · Transformação</h3><p style="margin-top:0">Transformar as partes elementares, a de\\composição, para explodir o molde ${src('p. 207')}. O que aparece quando vocês desmontam?</p><textarea data-n="2">${esc(n[2])}</textarea></div></div>
+<div class="box thin"><h3>Para fechar: a recusa</h3><p style="margin:0">A resposta da autora ao chamado para recusar não é abandonar as ferramentas de pensar e existir. É usá-las com cautela, sabendo que podem reproduzir a violência racial, e reunir ferramentas “com as quais pensar e viver o mundo de outra forma” ${src('p. 222')}.</p></div>
+${med('<p>Aqui não há gabarito. Não ofereça respostas prontas: devolva as perguntas ao texto (“em que fase vimos algo parecido?”). As palavras da oficina vêm do planejamento do curso, não do texto da autora.</p><p>Feche a atividade com cada equipe apresentando sua equação e voltando ao mural de perguntas.</p>')}
+</div>`}});
+$('#stage').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){word=b.dataset.w;render()}});
+$('#stage').addEventListener('input',e=>{if(e.target.dataset.n!=null){(st.notes[word]=st.notes[word]||['','',''])[e.target.dataset.n]=e.target.value;save()}});
+
+P.push({t:'Fontes',r:()=>`<div class="panel"><div><h2>De onde vem cada peça</h2><p class="lead">Tudo no jogo vem do texto, com a página indicada. Não há dados ou exemplos acrescentados.</p></div>
+<div class="box thin"><ul class="refs">
+<li>FERREIRA DA SILVA, Denise. Hackeando o Sujeito: feminismo negro e recusa além dos limites da crítica. Trad. Fernanda Silva e Sousa. In: BARZAGHI, Clara; PATERNIANI, Stella; ARIAS, André (Org.). <i>Pensamento Negro Radical: antologia de ensaios</i>. São Paulo: Crocodilo; n-1 edições, 2021, p. 193-225 (texto até a p. 222; bibliografia nas p. 224-225). Publicado originalmente em inglês na revista <i>philoSOPHIA</i>, v. 8, n. 1, 2018.</li>
+<li>Autoras e autores que a própria Denise cita e que aparecem no jogo: Sojourner Truth, Hortense Spillers, Nahum Chandler, W.E.B. Du Bois, Sylvia Wynter, John Locke, Descartes, Kant, Hegel, Malcolm X.</li>
+<li>Fase 7 (O nada e o Cosmos): Parte A vem das notas de física do fichamento do curso (vídeo de divulgação: youtube.com/watch?v=CCGT4NzClWo); Parte B e os quadros vêm de FERREIRA DA SILVA, Denise. <i>A dívida impagável</i>. São Paulo, 2019.</li>
+<li>Exceção: as palavras da oficina (fase 9) vêm do planejamento do curso.</li></ul></div>
+${med('<p>Ficaram de fora desta versão: as equações da reprodução sexual e do desejo sexual e seu hackeamento passo a passo (figuras vi a xxii, p. 213-221).</p>')}</div>`});
+
+/* navegação */
+function render(){$('#nav').innerHTML=P.map((p,i)=>`<button data-go="${i}" aria-current="${i===st.phase}">${p.t}</button>`).join('');$('#stage').innerHTML=P[st.phase].r()+(st.phase<P.length-1&&st.phase!==5?`<div class="next" style="margin-top:22px"><button data-go="${st.phase+1}">Próxima fase: ${P[st.phase+1].t}</button></div>`:'')}
+function go(i){st.phase=i;save();render();document.getElementById('v-jogar').scrollIntoView({behavior:'smooth'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
+teams();render();
+}
+</script>
+<style>
+.tts{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:15;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100vw - 16px)}
+.tts button{min-height:44px;background:transparent;color:var(--bg);border:1.5px solid color-mix(in srgb,var(--bg) 45%,transparent);border-radius:10px;padding:6px 12px}
+.tts button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.tts select{min-height:44px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--bg) 45%,transparent);background:transparent;color:var(--bg);padding:4px 8px;font-size:16px}
+.tts select option{color:#000}
+.tts .st{font-size:13px;opacity:.85;max-width:18ch;line-height:1.2}
+@media(max-width:600px){.tts{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;left:8px;right:8px;transform:none;max-width:none}.tts>*{flex:none}.tts.min{left:auto}.tts .st{display:none}}
+.tts.min>*:not(.tg){display:none}
+.reading{outline:3px solid var(--red)!important;outline-offset:3px;background:var(--soft)!important;border-radius:6px}
+body.tap .view.on [data-tts-ok]{cursor:pointer}
+body{padding-bottom:96px}
+</style>
+<div class="tts" id="tts" role="region" aria-label="Leitura em voz alta">
+  <button class="tg" id="ttsMin" aria-expanded="true" aria-label="Mostrar ou esconder o leitor">🔊 Voz</button>
+  <button id="ttsRead">Ouvir esta tela</button>
+  <button id="ttsPause">Pausar</button>
+  <button id="ttsStop">Parar</button>
+  <button id="ttsTap" aria-pressed="false">Tocar para ouvir</button>
+  <select id="ttsRate" aria-label="Velocidade da voz"><option value=".8">Devagar</option><option value="1" selected>Normal</option><option value="1.25">Rápido</option></select>
+  <span class="st" id="ttsSt" aria-live="polite"></span>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s),SS=window.speechSynthesis;
+const st=$('#ttsSt'),say=t=>{st.textContent=t};
+const HOWTO=['Como jogar Hackeando o Sujeito.',
+'Este é um jogo em equipes sobre o texto Hackeando o sujeito, da filósofa Denise Ferreira da Silva, publicado no livro Pensamento Negro Radical.',
+'Uma pessoa mediadora, graduanda de Direito, conduz a partida numa tela que toda a turma consegue ver.',
+'Antes de começar, a turma se divide em equipes, e a mediação escreve os nomes delas no placar, no alto da página da partida.',
+'O jogo tem nove fases. Cada fase tem uma tarefa e uma conversa. As tarefas são: separar peças em colunas, ligar ideias, virar cartas, escolher respostas e escrever na oficina final.',
+'Para separar peças, toque numa peça e depois na coluna certa. Para ligar ideias, escolha uma opção em cada lista e toque em Conferir. Para virar uma carta, toque nela.',
+'Quando uma equipe acerta, a mediação dá um ponto no placar, com o botão mais. O cronômetro marca três ou cinco minutos para cada tarefa.',
+'A regra de ouro: se a pergunta não tiver resposta no texto, a resposta é: o texto não diz isso. A dúvida vai para o mural de perguntas, no fim da página, e a turma volta a ela no final.',
+'Se encontrar uma palavra difícil, abra o Glossário.',
+'Para ouvir qualquer tela, use o botão Ouvir esta tela, no leitor de voz embaixo. Para ouvir só um trecho, ligue Tocar para ouvir e toque no trecho.',
+'Boa partida!'];
+function clean(t){return t.replace(/\(p\.\s*([\d\-, ]+)\)/g,(m,a)=>' (página '+a.replace(/-/g,' a ')+')').replace(/\bp\.\s*(\d+)\s*-\s*(\d+)/g,'páginas $1 a $2').replace(/\bp\.\s*(\d+)/g,'página $1')
+ .replace(/∞\s*[−-]\s*∞/g,' infinito menos infinito ').replace(/∞/g,' infinito ').replace(/⇒/g,' implica ').replace(/×/g,' vezes ').replace(/÷/g,' dividido por ').replace(/=/g,' igual a ').replace(/·/g,', ')
+ .replace(/\(−1\)|−1/g,' menos um ').replace(/\(\+1\)|\+1/g,' mais um ').replace(/ψ/g,' psi ').replace(/\\\\?X/g,' barra xis ').replace(/\\/g,' barra ')
+ .replace(/\bXX\b/g,' xis xis ').replace(/\bXY\b/g,' xis ípsilon ').replace(/−Y/g,' menos ípsilon ').replace(/[−]/g,' menos ').replace(/\bN\.T\./g,'nota da tradutora').replace(/✓/g,' certo ').replace(/✗/g,' errado ').replace(/🔊/g,'').replace(/\s+/g,' ').trim()}
+let voice=null;function pick(){const v=SS?SS.getVoices():[];voice=v.find(x=>/pt[-_]BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang))||null}
+if(SS){pick();SS.onvoiceschanged=pick}
+let queue=[],idx=0,cur=null,paused=false;
+function unmark(){document.querySelectorAll('.reading').forEach(e=>e.classList.remove('reading'))}
+function next(){unmark();if(idx>=queue.length){say('Fim da leitura.');cur=null;return}
+  const it=queue[idx++];const u=new SpeechSynthesisUtterance(clean(it.t));u.lang='pt-BR';if(voice)u.voice=voice;u.rate=+$('#ttsRate').value;
+  if(it.el){it.el.classList.add('reading');it.el.scrollIntoView({block:'center',behavior:'smooth'})}
+  u.onend=()=>{if(cur===u)next()};u.onerror=()=>{if(cur===u)next()};cur=u;SS.speak(u)}
+function play(items){if(!SS){say('Seu navegador não tem leitura em voz. Use o leitor de tela do aparelho.');return}
+  SS.cancel();queue=items.filter(i=>i.t&&i.t.trim());idx=0;paused=false;$('#ttsPause').textContent='Pausar';say('Lendo…');next()}
+function stop(){if(SS)SS.cancel();cur=null;queue=[];unmark();say('')}
+const SEL='h1,h2,h3,p,li,dt,dd,.row,.flip,.q>p:first-child,.tf>div:first-child,.eq,.words>div,label,.note,.bin h3';
+function visible(e){if(!e.offsetParent&&getComputedStyle(e).position!=='fixed')return false;if(e.closest('.tts,.site,[hidden]'))return false;if(e.closest('.med-n')&&!document.body.classList.contains('med'))return false;return true}
+function blocks(root){const out=[];root.querySelectorAll(SEL).forEach(e=>{if(!visible(e))return;if(out.some(o=>o.el.contains(e)))return;
+  let t;if(e.classList.contains('row')){const s=e.querySelector('select');t=e.querySelector('b').textContent+(s&&s.value?': '+s.value:'')}
+  else if(e.classList.contains('flip')){t=e.querySelector('.sym').textContent+'. '+(e.classList.contains('on')?e.querySelector('.back').textContent:'Carta virada para baixo.')}
+  else if(e.matches('.q>p:first-child')){t=e.textContent+' Opções: '+[...e.parentElement.querySelectorAll('.opts button')].map(b=>b.textContent).join('; ')+'.'}
+  else if(e.matches('.tf>div:first-child')){t=e.textContent+' Responda: o texto diz, ou não diz.'}
+  else t=(e.innerText||e.textContent).replace(/\n+/g,". ");out.push({el:e,t})});return out}
+function screenRoot(){const v=document.querySelector('.view.on');if(v&&v.id==='v-jogar')return $('#stage');if(document.querySelector('#glOv.on'))return $('#glOv');return v||document.body}
+$('#ttsRead').addEventListener('click',()=>play(blocks(screenRoot())));
+$('#ttsStop').addEventListener('click',stop);
+$('#ttsPause').addEventListener('click',()=>{if(!SS||!cur)return;if(paused){SS.resume();paused=false;$('#ttsPause').textContent='Pausar';say('Lendo…')}else{SS.pause();paused=true;$('#ttsPause').textContent='Continuar';say('Pausado.')}});
+$('#ttsRate').addEventListener('change',()=>{if(cur){idx=Math.max(0,idx-1);SS.cancel()}});
+$('#ttsTap').addEventListener('click',e=>{const on=document.body.classList.toggle('tap');e.currentTarget.setAttribute('aria-pressed',on);say(on?'Toque num trecho para ouvir.':'')});
+$('#ttsMin').addEventListener('click',e=>{const m=$('#tts').classList.toggle('min');e.currentTarget.setAttribute('aria-expanded',!m)});
+if(matchMedia('(max-width:600px)').matches){$('#tts').classList.add('min');$('#ttsMin').setAttribute('aria-expanded','false')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-howto]');if(b){e.preventDefault();play(HOWTO.map(t=>({t})));return}
+  if(!document.body.classList.contains('tap')||e.target.closest('.tts,button,select,textarea,input,a'))return;
+  const el=e.target.closest(SEL);if(el&&visible(el)){const bl=blocks(el.parentElement||document.body).find(x=>x.el===el)||{el,t:el.textContent};play([bl])}},true);
+window.addEventListener('hashchange',stop);
+document.addEventListener('click',e=>{if(e.target.closest('[data-go]'))stop()});
+}
+</script>
+<script>
+{
+const GL=[
+['Afetável e transparente','p. 200','Duas posições do sujeito. Du Bois aparece “duplamente inscrito”: ocupa a posição afetável (heterodeterminada, determinada por outros) no texto racial e a posição transparente (autodeterminada) no texto patriarcal.'],
+['Arkhé-forma','p. 206','A forma-patriarca como molde em que qualquer entidade decisória deve se encaixar: aquele que sabe (Descartes), julga (Kant), reconhece (Hegel) e mede (ciência).'],
+['Autoridade (ψ)','p. 200, 202, 207','O direito ou o poder de decidir/determinar, comandar, controlar ou matar (p. 200). Permanece relevante como o direito de decidir (jurídico) e o dever de proteger (ético) (p. 202). Nas equações, é marcada pela letra psi, ψ (p. 207).'],
+['Carne feminina desgenerificada','p. 195, 203, 211','Expressão de Hortense Spillers para a “carne feminina desprotegida” da cativa (p. 195). A escrava negra “permanece na carne, ao mesmo tempo mãe e despossuída de mãe”, fora dos símbolos tradicionais do gênero feminino (p. 203). A autora a chama também de “o sexual no corpo colonial (escravo e nativo) feminino” (p. 211).'],
+['Cidadão','p. 202, 205','“Nada além de um patriarca jurídico-econômico autodeterminado”, que cede seu direito natural de liberdade em troca da proteção da lei e do Estado (p. 202). O signatário do contrato social era pai, proprietário, marido, negociante, fazendeiro, senhor da plantation, senhor de escravos, colono (p. 205).'],
+['Cifra (0)','p. 211','Um referente da Coisa. O zero significa ao mesmo tempo: (a) o desaparecimento do valor (nulificação); (b) a ausência de valor (nada); (c) além de qualquer meio de medição (excesso); e (d) o plenum (virtualidade, como uma nova origem ou início possível).'],
+['Coisa (das Ding)','p. 211-212','Termo de Kant. É o que a figura de um X representa: a Coisa (0), “que está sem Forma (−Y)”, aquilo que não é apreensível pelas formas da intuição e pelas categorias do entendimento.'],
+['De\\composição','p. 206-207','O hackear: “uma transformação radical (ou uma imagem) que expõe, abala e perverte forma e fórmulas” (p. 206). É o modo como as partes elementares do sujeito são transformadas no terceiro movimento (p. 207).'],
+['Descolonização','p. 198','O fim do mundo como nós o conhecemos, “que é o único nome adequado à justiça”.'],
+['Dessedimentação','p. 194, 204','Estratégia ligada à desconstrução que Chandler usa ao ler a revelação de Du Bois sobre a ancestralidade miscigenada do pai. A autora diferencia o hackear dessa estratégia (nota 16).'],
+['Dignidade','p. 202-203','O atributo distintivo da humanidade, que os enquadramentos científicos da diferença racial e cultural limitaram à branquidade/Europa. É “uma procuração para liberdade”.'],
+['Dusk of Dawn','p. 200 (N.T.)','Autobiografia de W.E.B. Du Bois publicada em 1940, em que ele conta sua vida e reflete sobre o problema racial nos Estados Unidos.'],
+['Equalização','p. 215','O que certas críticas raciais demandam: a valorização (ou “humanização”) do membro subordinado do par, deixando intocados os dois componentes e seus contextos fundamentalmente violentos.'],
+['Figura de um X','p. 197, 211','Nome que Nahum Chandler dá à bisavó de Du Bois (p. 197). Nas figuras do texto, é a mulher negra na cena do patriarcado: “ela não tem relação para formar (0). Isto/ela é a figura de um X” (p. 211).'],
+['Forma','p. 205','Uma moldura, um molde: “tanto uma montagem quanto uma regra ou uma fórmula”. Como artefato histórico, é a forma do poder jurídico.'],
+['Forma-patriarca','p. 205-206','A condição formal de enunciação de qualquer sujeito jurídico (político) como uma coisa com autoridade, isto é, uma entidade decisória (p. 205). Combina autodeterminação e dominação (p. 206).'],
+['Hack (\\)','p. 217, 219','Marca “que tem a habilidade de atravessar rapidamente formas e suspender o significado usual de qualquer coisa que a segue” (p. 217). É um referente de confronto, diferente do traço (/), que é de diferenciação (p. 219).'],
+['Hackear','p. 197, 206','“Não é tanto um método, mas a recusa como um modo de engajamento” (p. 197). Um tipo de leitura que é ao mesmo tempo imagem, composição e recomposição de elementos; “um des-entendimento, uma des-leitura e uma des-apropriação ativas e propositais” (p. 206).'],
+['Humanidade','p. 202-203','Um significante racial. Surge como conceito ético do Iluminismo, mas seu papel foi especificado pelos enquadramentos científicos da diferença racial e cultural (fim do séc. XIX a meados do XX). “O humano é também um produto do conhecimento racial.”'],
+['Indeterminado (∞ − ∞)','p. 217','Infinito menos infinito: o indeterminado, que a autora toma para significar o 0 em sua representação como cifra: “tudo e nada”.'],
+['Maternidade','p. 209-211','O atributo que, nas figuras femininas, ocupa o lugar da autoridade, com valor 0. Sobre a mulher negra: “Tudo que ela tem é a maternidade” (p. 211).'],
+['Operativo categórico','p. 201','Na leitura da autora, o paterno é o operativo categórico na identificação racial de Du Bois: a decisão sobre a identificação racial pertence ao patriarca.'],
+['Plenum','p. 211, 218, 221','Virtualidade, como uma nova origem ou início possível (p. 211); também “matéria-prima” (p. 218); “as possibilidades ilimitadas e indetermináveis da matéria impensável, desinformada” (p. 221).'],
+['Quatro dimensões do sujeito','p. 207','Racionalidade, liberdade, igualdade e autoridade (ψ): a imagem do sujeito jurídico-político.'],
+['Racialidade','p. 203','“O arsenal de conhecimento que produz a diferença humana.” Expõe os fundamentos metafísicos das formas éticas e jurídicas do sujeito.'],
+['Recusa','p. 197, 222','O modo de engajamento do hackear (p. 197). A resposta da autora ao chamado para recusar não é abandonar as ferramentas de pensar e existir, mas usá-las com cautela e reunir ferramentas para pensar e viver o mundo de outra forma (p. 222).'],
+['Regra de uma gota de sangue','p. 219 (N.T.)','Em inglês, one-drop rule: princípio legal e social de classificação racial dos Estados Unidos no século XX, pelo qual qualquer pessoa com um antepassado negro é considerada negra.'],
+['Sojourner Truth','p. 195 (N.T.)','Ex-escravizada nascida nos Estados Unidos (1797-1883), abolicionista e defensora dos direitos das mulheres. O texto abre com sua pergunta “E eu não sou uma mulher?”.'],
+['Sublação','p. 215','O texto não a define, mas diz o que é não tê-la: o X representa “negação sem possibilidade de sublação, o que significa permanecer no momento da oposição”.'],
+['Sujeito','p. 202, 205','A figura jurídica e ética de autoridade e liberdade (p. 202); no momento da decisão, uma “entidade decisória” (p. 205).'],
+['Tradução, transposição e transformação','p. 207','Os três movimentos do hack: traduzir conceitos em símbolos matemáticos e biológicos; colocar esses termos em equações; e transformar as partes elementares do sujeito, a de\\composição.'],
+['Truque representacional','p. 204 (nota 16)','Como a autora chama o uso de símbolos matemáticos no texto. Nada nele supõe que a matemática tenha uma relação privilegiada com a ontologia.'],
+['Corpus Infinitum (Mundo Implicado)','A dívida impagável, p. 46-47','Termo de outro livro da autora. A imagem de um mundo em que cada existente é uma expressão singular de todos os outros existentes do universo.'],
+['Não-localidade','A dívida impagável, p. 43-45','Termo de outro livro da autora, vindo da física quântica. Ela o usa como princípio epistemológico: tudo tem uma existência atual (espaço-tempo) e virtual (não-local).'],
+['Variáveis nominais','p. 209','Nas figuras, os números funcionam “como variáveis nominais, e não variáveis quantitativas”: dão nome a posições, não medem quantidades.']];
+const gesc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function draw(el,q){const f=GL.filter(g=>!q||norm(g[0]+' '+g[2]).includes(norm(q)));
+  el.innerHTML=f.length?f.map(g=>`<div><dt>${gesc(g[0])}<small>${gesc(g[1])}</small></dt><dd>${gesc(g[2])}</dd></div>`).join(''):'<p class="gempty">Nenhum termo encontrado. Se a dúvida for importante, anotem no mural.</p>'}
+const page=document.getElementById('glPage'),ovl=document.getElementById('glOvList'),ov=document.getElementById('glOv');
+draw(page,'');draw(ovl,'');
+document.querySelectorAll('[data-gs]').forEach(i=>i.addEventListener('input',()=>draw(i.dataset.gs==='page'?page:ovl,i.value)));
+document.getElementById('glBtn').addEventListener('click',()=>{ov.classList.add('on');ov.querySelector('input').focus()});
+const close=()=>{ov.classList.remove('on');document.getElementById('glBtn').focus()};
+document.getElementById('glClose').addEventListener('click',close);
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
+}
+</script>
+</body>
+</html>
